@@ -57,19 +57,16 @@
 	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 	NSString *preferredTransportProtocol = [defaults stringForKey:kGuardianTransportProtocol];
 	if ([preferredTransportProtocol isEqualToString:@""] || preferredTransportProtocol == nil) {
-		GRDWarningLogg(@"No preferred transport protocol set yet. Defaulting to IKEv2");
-		return TransportIKEv2;
+		GRDWarningLogg(@"No preferred transport protocol set yet. Defaulting to WireGuard");
+		return TransportWireGuard;
 	}
 	
-	TransportProtocol transport;
+	TransportProtocol transport = TransportUnknown;
 	if ([preferredTransportProtocol isEqualToString:@"ikev2"]) {
 		transport = TransportIKEv2;
 		
 	} else if ([preferredTransportProtocol isEqualToString:@"wireguard"]) {
-		transport = TransportWireGuard;
-		
-	} else {
-		transport = TransportUnknown;
+		transport = TransportWireGuard;	
 	}
 	
 	return transport;
