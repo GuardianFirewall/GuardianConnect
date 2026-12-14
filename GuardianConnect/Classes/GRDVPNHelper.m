@@ -1106,11 +1106,7 @@
 }
 
 - (GRDRegion *)preferredMultihopExitRegion {
-	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-	if (![defaults boolForKey:kGRDMultihopEnabled]) {
-		return nil;
-	}
-	
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];	
 	if ([defaults valueForKey:kGRDPreferredMultihopExitRegion] == nil) {
 		return nil;
 	}
