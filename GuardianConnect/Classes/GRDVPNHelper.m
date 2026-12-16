@@ -740,6 +740,9 @@
 		
 		dispatch_group_notify(group, queue, ^{
 			dispatch_async(dispatch_get_main_queue(), ^{
+				if ([[tunnelError localizedDescription] containsString:@"Missing protocol"]) {
+					tunnelError = nil;
+				}
 				GRDDebugLog(@"Done disconnecting");
 				if (completion) completion(tunnelError);
 			});
