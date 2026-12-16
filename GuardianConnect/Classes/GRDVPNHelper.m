@@ -250,6 +250,7 @@
 
 - (void)configureUserFirstTimeForTransportProtocol:(TransportProtocol)protocol server:(GRDSGWServer *)server connectionStatus:(void (^)(GRDVPNHelperConnectionStatus))status completion:(void (^)(GRDVPNHelperStatusCode, NSError * _Nullable))completion {
 	if (status) status(GRDVPNHelperConnectionObtainingNewCredential);
+	if (status) status(GRDVPNHelperConnectionSelectedSGWServer);
 	[self createStandaloneCredentialsForTransportProtocol:protocol validForDays:30 server:server completion:^(NSDictionary * _Nonnull credentials, NSError * _Nonnull errorMessage) {
 		if (errorMessage != nil) {
 			if (completion) completion(GRDVPNHelperFail, errorMessage);
