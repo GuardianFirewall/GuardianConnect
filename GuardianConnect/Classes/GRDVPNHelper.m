@@ -882,7 +882,7 @@
 			GRDRegion *multihopExitRegion = [self preferredMultihopExitRegion];
 			if ([[server region] isEqual:multihopExitRegion]) {
 				if (completion) completion(nil, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The preferred VPN tunnel region '%@' must not match the multihop exit region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [[server region] displayName], [multihopExitRegion displayName]]]);
-
+				return;
 			}
 
 			if (protocol == TransportIKEv2) {
