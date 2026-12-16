@@ -878,10 +878,15 @@
 		if (subscriberCredential != nil) {	
 			NSArray *clientRules = [self apiPortableClientRules];
 			NSDictionary *deviceFilterConfigs = [[GRDDeviceFilterConfigBlocklist currentBlocklistConfig] apiPortableBlocklist];
-			GRDRegion *exitRegion = [self preferredMultihopExitRegion];
+			
+			GRDRegion *multihopExitRegion = [self preferredMultihopExitRegion];
+			if ([[server region] isEqual:multihopExitRegion]) {
+				if (completion) completion(nil, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The preferred VPN tunnel region '%@' must not match the multihop exit region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [[server region] displayName], [multihopExitRegion displayName]]]);
+
+			}
 
 			if (protocol == TransportIKEv2) {
-				[[GRDGatewayAPI new] registerDeviceCredentialForTransportProtocol:[GRDTransportProtocol transportProtocolStringFor:protocol] hostname:server.hostname subscriberCredential:subscriberCredential.jwt transportOptions:@{} deviceFilterConfigs:deviceFilterConfigs clientRules:clientRules multihopExitRegion:[exitRegion multihopExitRegionName] completion:^(NSDictionary * _Nullable credentialDetails, NSError * _Nullable error) {
+				[[GRDGatewayAPI new] registerDeviceCredentialForTransportProtocol:[GRDTransportProtocol transportProtocolStringFor:protocol] hostname:server.hostname subscriberCredential:subscriberCredential.jwt transportOptions:@{} deviceFilterConfigs:deviceFilterConfigs clientRules:clientRules multihopExitRegion:[multihopExitRegion multihopExitRegionName] completion:^(NSDictionary * _Nullable credentialDetails, NSError * _Nullable error) {
 					if (error != nil) {
 						if (completion) completion(nil, error);
 						return;
@@ -894,7 +899,7 @@
 				GRDCurve25519 *keys = [[GRDCurve25519 alloc] init];
 				[keys generateKeyPair];
 				
-				[[GRDGatewayAPI new] registerDeviceCredentialForTransportProtocol:[GRDTransportProtocol transportProtocolStringFor:protocol] hostname:server.hostname subscriberCredential:subscriberCredential.jwt transportOptions:@{@"public-key":keys.publicKey} deviceFilterConfigs:deviceFilterConfigs clientRules:clientRules multihopExitRegion:[exitRegion multihopExitRegionName] completion:^(NSDictionary * _Nullable credentialDetails, NSError * _Nullable error) {
+				[[GRDGatewayAPI new] registerDeviceCredentialForTransportProtocol:[GRDTransportProtocol transportProtocolStringFor:protocol] hostname:server.hostname subscriberCredential:subscriberCredential.jwt transportOptions:@{@"public-key":keys.publicKey} deviceFilterConfigs:deviceFilterConfigs clientRules:clientRules multihopExitRegion:[multihopExitRegion multihopExitRegionName] completion:^(NSDictionary * _Nullable credentialDetails, NSError * _Nullable error) {
 					if (error != nil) {
 						if (completion) completion(nil, error);
 						return;
