@@ -719,6 +719,11 @@
 		
 		dispatch_group_enter(group);
 		dispatch_group_async(group, queue, ^{
+			if (tunnelManager == nil) {
+				dispatch_group_leave(group);
+				return;
+			}
+			
 			GRDWarningLogg(@"Loading WireGuard tunnel manager");
 			[tunnelManager loadFromPreferencesWithCompletionHandler:^(NSError * _Nullable error) {
 				if (error != nil) {
