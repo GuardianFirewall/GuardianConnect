@@ -549,16 +549,16 @@
 /// of a NEPacketTunnelProvider instance
 - (void)_startWireGuardConnectionForMainCredentials:(GRDCredential *)mainCredentials stealthModeEnabled:(BOOL)stealthModeEnabled withCompletion:(void (^_Nullable)(GRDVPNHelperStatusCode, NSError * _Nullable))completion {
 	if (self.tunnelProviderBundleIdentifier == nil ||[self.tunnelProviderBundleIdentifier isEqualToString:@""]) {
-		GRDErrorLogg(@"[GRDTunnel] No transport provider bundle identifier specified. Cannot start tunnel provider");
-		if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[GRDTunnel] No transport provider bundle identifier specified. Cannot start tunnel provider"]);
+		GRDErrorLogg(@"[WireGuard] No transport provider bundle identifier specified. Cannot start tunnel provider");
+		if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[WireGuard] No transport provider bundle identifier specified. Cannot start tunnel provider"]);
 		return;
 		
 	} else if (self.grdTunnelProviderManagerLocalizedDescription == nil || [self.grdTunnelProviderManagerLocalizedDescription isEqualToString:@""]) {
-		if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[GRDTunnel] No localized description set for the tunnel provider description. Please set a value for the  grdTunnelProviderManagerLocalizedDescription property"]);
+		if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[WireGuard] No localized description set for the tunnel provider description. Please set a value for the  grdTunnelProviderManagerLocalizedDescription property"]);
 		return;
 		
 	} else if ([[GRDVPNHelper sharedInstance] appGroupIdentifier] == nil) {
-		if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[GRDTunnel] No app group identifier set. Please set a value for the appGroupIdentifier property"]);
+		if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[WireGuard] No app group identifier set. Please set a value for the appGroupIdentifier property"]);
 		return;
 	}
 	
@@ -571,7 +571,7 @@
 		NSString *wireGuardConfig = [GRDWireGuardConfiguration wireguardQuickConfigForCredential:mainCredentials dnsSRPEnabled:dnsSRPEnabled dnsServers:self.preferredDNSServers sgwServerAddressOverride:wgDialAddress];
 		OSStatus saveStatus = [GRDKeychain storePassword:wireGuardConfig forAccount:kKeychainStr_WireGuardConfig];
 		if (saveStatus != errSecSuccess) {
-			if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[GRDTunnel] Failed to store WireGuard credentials in system keychain"]);
+			if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[WireGuard] Failed to store WireGuard credentials in system keychain"]);
 			return;
 		}
 		
@@ -606,14 +606,14 @@
 		
 		[tunnelManager saveToPreferencesWithCompletionHandler:^(NSError * _Nullable error) {
 			if (error != nil) {
-				GRDErrorLogg(@"[GRDTunnel] Failed to save packet tunnel provider manager: %@", error);
+				GRDErrorLogg(@"[WireGuard] Failed to save packet tunnel provider manager: %@", error);
 				if (completion) completion(GRDVPNHelperFail, error);
 				return;
 			}
 			
 			[tunnelManager loadFromPreferencesWithCompletionHandler:^(NSError * _Nullable error) {
 				if (error != nil) {
-					GRDErrorLogg(@"[GRDTunnel] Failed to load packet tunnel provider manager preferences that were just saved: %@", error);
+					GRDErrorLogg(@"[WireGuard] Failed to load packet tunnel provider manager preferences that were just saved: %@", error);
 					if (completion) completion(GRDVPNHelperFail, error);
 					return;
 				}
@@ -625,32 +625,32 @@
 					NSError *jsonError = nil;
 					NSData *data = [NSJSONSerialization dataWithJSONObject:@{@"wg-quick-config": wireGuardConfig} options:0 error:&jsonError];
 					if (jsonError != nil) {
-						if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"[GRDTunnel] Failed to JSON encode WireGuard config IPC message: %@", jsonError]]);
+						if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"[WireGuard] Failed to JSON encode WireGuard config IPC message: %@", jsonError]]);
 						return;
 					}
 					
 					NSError *responseError = nil;
 					[session sendProviderMessage:data returnError:&responseError responseHandler:^(NSData * _Nullable responseData) {
 						if (responseError != nil) {
-							GRDErrorLogg(@"[GRDTunnel] Failed to send WireGuard credentials via IPC message: %@", responseError);
-							if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"[GRDTunnel] Failed to send WireGuard credentials via IPC message: %@", responseError]]);
+							GRDErrorLogg(@"[WireGuard] Failed to send WireGuard credentials via IPC message: %@", responseError);
+							if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"[WireGuard] Failed to send WireGuard credentials via IPC message: %@", responseError]]);
 							return;
 							
 						} else if (responseData != nil) {
 							NSString *responseString = [[NSString alloc] initWithData:responseData encoding:NSUTF8StringEncoding];
-							GRDErrorLogg(@"[GRDTunnel] Response from PTP even though it should be empty: %@", responseString);
-							if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"[GRDTunnel] Response from PTP even though it should be empty: %@", responseString]]);
+							GRDErrorLogg(@"[WireGuard] Response from PTP even though it should be empty: %@", responseString);
+							if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"[WireGuard] Response from PTP even though it should be empty: %@", responseString]]);
 							return;
 							
 						} else {
 							NSString *activationAttemptId = [[NSUUID UUID] UUIDString];
-							GRDWarningLogg(@"[GRDTunnel] Trying to start packet tunnel provider with activation attempt uuid: %@", activationAttemptId);
+							GRDWarningLogg(@"[WireGuard] Trying to start packet tunnel provider with activation attempt uuid: %@", activationAttemptId);
 							
 							NSError *startErr;
 							[session startTunnelWithOptions:@{@"activationAttemptId": activationAttemptId} andReturnError:&startErr];
 							if (startErr != nil) {
-								GRDErrorLogg(@"[GRDTunnel] Failed to start VPN: %@", startErr);
-								if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[GRDTunnel] Failed to start tunnel provider. Please try again"]);
+								GRDErrorLogg(@"[WireGuard] Failed to start VPN: %@", startErr);
+								if (completion) completion(GRDVPNHelperFail, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:@"[WireGuard] Failed to start tunnel provider. Please try again"]);
 								return;
 								
 							} else {
@@ -662,12 +662,12 @@
 				
 #elif TARGET_OS_IPHONE
 				NSString *activationAttemptId = [[NSUUID UUID] UUIDString];
-				GRDWarningLogg(@"Trying to start packet tunnel provider with activation attempt uuid: %@", activationAttemptId);
+				GRDWarningLogg(@"[WireGuard] Trying to start packet tunnel provider with activation attempt uuid: %@", activationAttemptId);
 				
 				NSError *startErr;
 				[session startTunnelWithOptions:@{@"activationAttemptId": activationAttemptId} andReturnError:&startErr];
 				if (startErr != nil) {
-					GRDErrorLogg(@"Failed to start VPN: %@", startErr);
+					GRDErrorLogg(@"[WireGuard] Failed to start VPN: %@", startErr);
 					if (completion) completion(GRDVPNHelperFail, startErr);
 					return;
 					
