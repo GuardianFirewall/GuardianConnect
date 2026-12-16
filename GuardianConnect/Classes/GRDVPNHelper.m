@@ -886,9 +886,11 @@
 			NSDictionary *deviceFilterConfigs = [[GRDDeviceFilterConfigBlocklist currentBlocklistConfig] apiPortableBlocklist];
 			
 			GRDRegion *multihopExitRegion = [self preferredMultihopExitRegion];
-			if ([[server region] isEqual:multihopExitRegion]) {
-				if (completion) completion(nil, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The preferred VPN tunnel region '%@' must not match the multihop exit region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [[server region] displayName], [multihopExitRegion displayName]]]);
-				return;
+			if ([self multihopEnabled]) {
+				if ([[server region] isEqual:multihopExitRegion]) {
+					if (completion) completion(nil, [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The preferred VPN tunnel region '%@' must not match the multihop exit region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [[server region] displayName], [multihopExitRegion displayName]]]);
+					return;
+				}
 			}
 
 			if (protocol == TransportIKEv2) {
@@ -962,15 +964,21 @@
 	NSUserDefaults *defaults 		= [NSUserDefaults standardUserDefaults];
 	
 	if (selectedRegion != nil && selectedRegion.isAutomatic == NO) {
-		GRDRegion *multihopExit = [self preferredMultihopExitRegion];
-		if ([selectedRegion isEqual:multihopExit]) {
-			//
-			// Note from CJ 2026-10-27
-			// Ensure that we detect and prevent a VPN tunnel
-			// and multihop exit region collision!
-			self.selectedRegion = oldSelectedRegion;
-			return [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The preferred VPN tunnel region '%@' must not match the multihop exit region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [selectedRegion displayName], [multihopExit displayName]]];
+		GRDRegion *multihopExitRegion = [self preferredMultihopExitRegion];
+		if ([selectedRegion isEqual:multihopExitRegion]) {
+			if ([self multihopEnabled]) {
+				//
+				// Note from CJ 2026-10-27
+				// Ensure that we detect and prevent a VPN tunnel
+				// and multihop exit region collision!
+				self.selectedRegion = oldSelectedRegion;
+				return [GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The preferred VPN tunnel region '%@' must not match the multihop exit region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [selectedRegion displayName], [multihopExitRegion displayName]]];
+			}
+			
+			GRDWarningLogg(@"Collision between the preferred VPN tunnel region %@ and the multihop exit region %@ detected while multihop is disabled. Clearing the preferred multihop exit region", [selectedRegion regionName], [multihopExitRegion regionName]);
+			[self clearPreferredMultihopExitRegion];
 		}
+		
 		NSError *archiveErr;
 		NSData *regionData = [NSKeyedArchiver archivedDataWithRootObject:selectedRegion requiringSecureCoding:YES error:&archiveErr];
 		if (archiveErr != nil) {
