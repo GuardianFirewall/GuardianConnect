@@ -721,7 +721,7 @@
 			GRDWarningLogg(@"Loading WireGuard tunnel manager");
 			[tunnelManager loadFromPreferencesWithCompletionHandler:^(NSError * _Nullable error) {
 				if (error != nil) {
-					GRDErrorLogg(@"[WireGuard] Failed to preferences prior to disconnecting the VPN tunnel: %@", error);
+					GRDErrorLogg(@"[WireGuard] Failed to load preferences prior to disconnecting the VPN tunnel: %@", error);
 				}
 				GRDWarningLogg(@"Disconnecting WireGuard VPN");
 
