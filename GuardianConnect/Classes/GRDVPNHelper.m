@@ -1147,7 +1147,7 @@
 		GRDCredential *mainCredential = [GRDCredentialManager mainCredentials];
 		if (mainCredential != nil) vpnTunnelRegion = [[mainCredential server] region];
 				
-		if ([exitName isEqual:vpnTunnelRegion]) {
+		if ([exitRegion isEqual:vpnTunnelRegion]) {
 			if (completion) completion([GRDErrorHelper errorWithErrorCode:kGRDGenericErrorCode andErrorMessage:[NSString stringWithFormat:@"The multihop exit region '%@' must not match the preferred VPN tunnel region '%@'. Please change your VPN tunnel region selection or change your preferred multihop exit region", [exitRegion displayName], [vpnTunnelRegion displayName]]]);
 			return;
 		}
